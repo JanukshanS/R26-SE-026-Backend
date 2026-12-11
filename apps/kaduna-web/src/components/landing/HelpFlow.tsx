@@ -154,6 +154,8 @@ export default function HelpFlow() {
         setDescription(s.description ?? "");
         setHistory(["choose", "intent"]);
         setScreen("where");
+        // Give the page a moment to lay out, then bring the flow back into view.
+        setTimeout(() => document.getElementById("get-help")?.scrollIntoView({ block: "start" }), 150);
       }
     } catch {
       /* nothing saved, or storage blocked */
@@ -503,7 +505,11 @@ function InlineSignIn({ intent, description }: { intent: string | null; descript
     setBusy(true);
     setError(null);
     remember();
-    const { error: err } = await supabase.auth.signInWithOAuth({ provider: "google", options: { redirectTo: `${window.location.origin}/#get-help` } });
+    // Return to the bare home page: Supabase appends "#access_token=…", and a
+    // redirect that already has a hash ("/#get-help") would become
+    // "/#get-help#access_token=…", which supabase-js cannot parse, so the
+    // driver would come back signed out. The restore effect scrolls back here.
+    const { error: err } = await supabase.auth.signInWithOAuth({ provider: "google", options: { redirectTo: `${window.location.origin}/` } });
     if (err) {
       setError(err.message);
       setBusy(false);

@@ -107,7 +107,9 @@ export default function SignIn() {
     // re-renders.
     const { error: oauthError } = await supabase.auth.signInWithOAuth({
       provider: "google",
-      options: { redirectTo: window.location.href },
+      // Drop any "#section": Supabase appends "#access_token=…" and a second
+      // hash makes the callback unreadable, leaving the user signed out.
+      options: { redirectTo: window.location.href.split("#")[0] },
     });
     if (oauthError) {
       setError(oauthError.message);
